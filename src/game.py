@@ -134,3 +134,19 @@ class Game:
             _player_won,
             _player_loss
         )
+
+    def change_current_player(self) -> None:
+        self.current_player = self.player_1 if self.current_player != self.player_1 else self.player_2
+
+    def winning_message(self) -> str:
+        return f"Player {self.current_player.state} won!"
+
+    def draw_message(self) -> str:
+        return f"Draw!!!"
+
+    def move_message(self) -> str:
+        return f"Player turn {self.current_player.state}"
+
+    @property
+    def number(self) -> int:
+        return self.__number
