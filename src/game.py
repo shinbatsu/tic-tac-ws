@@ -36,3 +36,52 @@ class Player:
     @property
     def username(self) -> str:
         return self.__username
+
+
+
+class Game:
+    winning_conditions: Tuple[tuple] = (
+        (0, 1, 2),
+        (3, 4, 5),
+        (6, 7, 8),
+        (0, 3, 6),
+        (1, 4, 7),
+        (2, 5, 8),
+        (0, 4, 8),
+        (2, 4, 6)
+    )
+
+    __number: int = 0
+    player_1: Player | None = None
+    player_2: Player | None = None
+    current_player: Player | str = ''
+    active_game: bool = False
+    __won = False
+    __draw = False
+
+    def __init__(self, number):
+        self.__number = number
+        self.game_state = ["", "", "", "", "", "", "", "", ""]
+
+    async def start(self, ws: WebSocket, user: User) -> None:
+        player = self.create_player(ws, 'X', user.display_name)
+        self.player_1 = player
+        self.current_player = player
+
+    async def join_player(self, ws: WebSocket, user: User) -> None | bool:
+        player = self.create_player(ws, 'O', user.display_name)
+        if player != self.player_1 and self.player_2 is None:
+            self.player_2 = player
+            self.active_game = True
+            return True
+
+    def create_player(self, ws: WebSocket, state: Literal['X', 'O'], username: str) -> Player:
+        return Player(ws, state, username)
+
+    async def check_player_ws(self, ws: WebSocket) -> bool:
+        is_ws = False
+        if self.player_1 is not None:
+            is_ws = self.player_1.check_ws(ws)
+        if not is_ws and self.player_2 is not None:
+            is_ws = self.player_2.check_ws(ws)
+        return is_ws
