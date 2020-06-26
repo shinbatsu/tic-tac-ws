@@ -85,3 +85,52 @@ class Game:
         if not is_ws and self.player_2 is not None:
             is_ws = self.player_2.check_ws(ws)
         return is_ws
+
+    def result_validation(self) -> str:
+        for i in self.winning_conditions:
+            a = self.game_state[i[0]]
+            b = self.game_state[i[1]]
+            c = self.game_state[i[2]]
+
+            if a == "" and b == "" and c == "":
+                continue
+
+            if a == b and b == c:
+                self.__won = True
+                break
+
+        if self.__won:
+            self.active_game = False
+            return self.winning_message()
+
+        if "" not in self.game_state:
+            self.active_game = False
+            self.__draw = True
+            return self.draw_message()
+
+        self.change_current_player()
+
+        return self.move_message()
+
+    def cell_played(self, cell_index) -> MoveGame:
+        self.game_state[cell_index] = self.current_player.state
+        _state = self.current_player.state,
+        _message = self.result_validation()
+        _player_won = None
+        _player_loss = None
+        if self.__won:
+            _player_won = self.current_player.username
+            if self.current_player != self.player_1:
+                _player_loss = self.player_1.username
+            else:
+                _player_loss = self.player_2.username
+
+        return MoveGame(
+            _state,
+            _message,
+            self.active_game,
+            self.__won,
+            self.__draw,
+            _player_won,
+            _player_loss
+        )
