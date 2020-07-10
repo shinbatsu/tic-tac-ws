@@ -168,3 +168,155 @@ function gameList(games) {
         j++
     }
 }
+
+
+function clickCell(event) {
+    const cell = event.target
+    const cellIndex = parseInt(cell.getAttribute('data-cell-index'))
+
+    if (!activeGame || gameState[cellIndex] !== "") {
+        return
+    }
+
+    gameState[cellIndex] = iPlayer.state
+    cell.innerHTML = iPlayer.state
+
+    activeGame = false
+    send({ action: 'move', number: gameNumber, 'cell': cellIndex })
+}
+
+
+function newGame() {
+    document.getElementById('game').className = 'game-off container-game'
+    document.getElementById('tic-tac-toe').className = 'game-on'
+    let playerState = document.getElementById('player')
+    playerState.className = 'game-on'
+    playerState.innerHTML = `You are ${iPlayer.state}`
+}
+
+
+function resetGames() {
+    document.getElementById('game').className = 'container-game'
+    document.getElementById('tic-tac-toe').className = 'game-off'
+    document.querySelectorAll('.cell').forEach(cell => cell.innerHTML = '')
+    gameState = ["", "", "", "", "", "", "", "", ""]
+    activeGame = false
+    iPlayer = {}
+
+    let state = document.getElementById('player')
+    state.className = 'game-off'
+    state.innerHTML = ''
+}
+
+
+function changeGameStatusMessage(message) {
+    document.querySelector('.game-status').innerHTML = message
+}
+
+function actionCloseGame(games) {
+    resetGames()
+    gameList(games)
+    send({ action: 'close' })
+}
+
+
+function closeGame() {
+    resetGames()
+    send({ action: 'close' })
+}
+
+
+function errorGame(message) {
+    alert(message)
+}
+
+function closeWS() {
+    ws.close()
+}
+
+function onlineUsers(count) {
+    document.getElementById('online').innerHTML = `Online ${count}`
+}
+
+function topUsers(top) {
+    let wrapperTop = document.querySelector('.wrapper-top')
+    while (wrapperTop.firstChild) {
+        wrapperTop.removeChild(wrapperTop.firstChild);
+    }
+    let j = 1
+    for (let user of top) {
+        let divId = document.createElement('div')
+        let text = document.createTextNode(`${j}`)
+        divId.className = 'column'
+        divId.appendChild(text)
+
+        let divUser = document.createElement('div')
+        text = document.createTextNode(`${user.name}`)
+        divUser.className = 'column'
+        divUser.appendChild(text)
+
+        let divWin = document.createElement('div')
+        text = document.createTextNode(`${user.win}`)
+        divWin.className = 'column'
+        divWin.appendChild(text)
+
+        let divLose = document.createElement('div')
+        text = document.createTextNode(`${user.lose}`)
+        divLose.className = 'column'
+        divLose.appendChild(text)
+
+        let divDraw = document.createElement('div')
+        text = document.createTextNode(`${user.draw}`)
+        divDraw.className = 'column'
+        divDraw.appendChild(text)
+
+        wrapperTop.appendChild(divId)
+        wrapperTop.appendChild(divUser)
+        wrapperTop.appendChild(divWin)
+        wrapperTop.appendChild(divLose)
+        wrapperTop.appendChild(divDraw)
+        j++
+    }
+}
+
+function myStat(myStat) {
+    document.querySelector('.column-username').innerHTML = `${myStat.name}`
+    document.querySelector('.column-win').innerHTML = `${myStat.win}`
+    document.querySelector('.column-lose').innerHTML = `${myStat.lose}`
+    document.querySelector('.column-draw').innerHTML = `${myStat.draw}`
+}
+
+
+function checkToken() {
+    fetch(`http://${location.host}/check`, {
+        method: 'POST',
+        mode: 'cors',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ token: sessionStorage.getItem('token') })
+    })
+        .then(response => {
+            if (response.ok) {
+                return response.json()
+            }
+            return Promise.reject(response);
+        })
+        .then(response => sessionStorage.setItem('username', response.username))
+        .catch(response => response.json().then(response => {
+            sessionStorage.removeItem('token')
+            sessionStorage.removeItem('username')
+            hideLogout()
+            hideBtnMyStat()
+            hideUsername()
+            showLoginSignup()
+        }))
+}
+
+document.getElementById('create-game').addEventListener('click', createGame)
+document.getElementById('close-game').addEventListener('click', closeGame)
+document.querySelectorAll('.cell').forEach(
+    cell => cell.addEventListener('click', clickCell)
+)
+
+start()
